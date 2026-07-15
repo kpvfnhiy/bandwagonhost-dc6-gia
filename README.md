@@ -1,190 +1,197 @@
-# BandwagonHost Network Test 完整指南：如何测速、延迟、丢包率与回程路由？CN2 GIA 套餐实测对比，附全机房测试 IP 与购买方案（含最新优惠码）
+# 搬瓦工 DC6 CN2 GIA-E 套餐选购攻略——限量版和常规版哪个更值？延迟、测速、价格、机房迁移一篇讲透（附最新优惠码与全套餐对比表）
 
-## Why a BandwagonHost Network Test Matters Before You Buy
+## 一、为什么大家都在问"搬瓦工 DC6"？
 
-Here's the thing about buying a VPS: the spec sheet tells you CPU, RAM and storage, but it doesn't tell you what happens at 9 PM on a Saturday when half of China is binge-watching 4K streams and the regular transit backbone starts dropping packets like a clumsy waiter dropping plates. That's the gap a proper BandwagonHost network test is meant to close.
+如果你最近在搜 VPS，大概率会反复撞见一个词：**搬瓦工 DC6**。这串代码本身没啥浪漫可言，但它背后代表的，是搬瓦工（BandwagonHost）位于洛杉矶的 DC6 CN2 GIA-E 机房——目前国内访问体验最稳的一批线路之一。
 
-BandwagonHost has built its reputation on one specific promise — decent connectivity from overseas data centers back to Chinese networks, especially through its CN2 GIA / CTGNet routes in Los Angeles. But "decent" is not a number. Before you hand over your credit card, you want to see real latency, real packet loss, real download speed, and — most importantly — the **return route** your traffic actually takes. A network test is the only honest way to know whether the plan you're eyeing will feel snappy or sluggish for your specific users, on your specific ISP, during your specific peak hours.
+我自己第一次选 VPS 的时候，被一堆术语砸得头晕：CN2 GT、CN2 GIA、CN2 GIA-E、CMIN2……光是搞清楚这几个到底差在哪，就花了两个晚上。后来才明白，搬瓦工 DC6 之所以被反复安利，原因其实特别朴素：**它把电信、联通、移动三网的回程都接进了 CN2 GIA**，电信和联通更是双程 CN2 GIA，相当于从美国回来全程走"高速公路"，不用在普通公路上跟人挤。
 
-This guide walks through the why, the how, and the what-to-buy. It covers the test methods that experienced BandwagonHost users actually rely on, the full plan lineup so you can match a configuration to your workload, and the promo code that quietly shaves a bit off every renewal.
+这篇就围绕搬瓦工 DC6 这个关键词，把最常被问到的问题一次性讲清楚：限量版和常规版到底差在哪？延迟真实表现如何？年付和月付怎么算更划算？优惠码用哪个最省？读完应该就能下单了。
 
-## What BandwagonHost's Network Actually Is
+## 二、DC6 CN2 GIA-E 是什么？为什么成了"网红机房"？
 
-To test a network intelligently, you first need to know what you're testing. BandwagonHost doesn't sell one homogeneous "network" — it sells access to several very different China-bound transit options, and the price differences between them are enormous for a reason.
+先把概念捋顺。搬瓦工的机房命名规则很简单，DC6 就是 Data Center 6 的缩写，机房代号 USCA_6，位于美国加州洛杉矶。它真正值钱的是后缀那串字母：**CN2 GIA-E**。
 
-China Telecom offers four tiers of IP transit, and BandwagonHost exposes the expensive, stable ones:
+- **CN2**：中国电信下一代承载网，比普通 163 线路质量高得多
+- **GIA**：Global Internet Access，CN2 里最高等级的线路，专门给高端业务用
+- **E（ECOMMERCE）**：电商级，比普通 GIA 优先级更高，带宽更宽
 
-- **AS4134 (ChinaNet / 163 Net)** — the cheap, high-capacity backbone that most cloud providers use. Great for absorbing DDoS, terrible during peak hours when congestion pushes packet loss past 30%. Basic BandwagonHost VPS plans in some locations ride on this.
-- **AS4809 CN2 GT (Global Transit)** — originally built to fix 163 congestion, but since 2019 it has become nearly as congested as 163 despite costing more. Not a premium option anymore.
-- **AS4809 CN2 GIA (Global Internet Access)** — the expensive, stable, low-loss route. This is the one BandwagonHost is famous for. At wholesale, CN2 GIA transit can run up to around $120 per megabit — which is why a 1 Gbps commitment could theoretically cost on the order of $100,000/month in some markets. It's the route you want for web conferencing, VoIP, online gaming, and serving web content to Chinese visitors. Its Achilles' heel is limited capacity, which means it doesn't tolerate DDoS well; under attack, BandwagonHost falls back to IP null-routing.
-- **AS23764 CTGNet** — China Telecom's newest option, which BandwagonHost treats as practically equivalent to CN2 GIA in both price and performance.
+简单说，DC6 机房走的线路是"电信里的头等舱"。
 
-In Los Angeles, BandwagonHost runs **8 × 10 Gbe CN2 GIA / CTGNet links across two datacenters**. The flagship **USCA_9 (DC9)** location sends all China-bound traffic across three carriers — CN2 GIA (AS4809), CMIN2 (China Mobile AS58807), and China Unicom Premium (AS10099) — plus solid local peering with Google and others in LA. That tri-carrier design is the reason DC9 is generally the recommended starting point for China-facing workloads. BandwagonHost also offers CN2 GIA out of Hong Kong and Tokyo (Japan), at a meaningfully higher price, and a Dubai datacenter aimed at the Middle East, Gulf and India.
+**三网回程的具体走法**是这样的（这也是它被反复推荐的关键）：
 
-## How to Run a BandwagonHost Network Test Properly
+| 运营商 | 去程线路 | 回程线路 |
+| --- | --- | --- |
+| 中国电信 | CN2 GIA | CN2 GIA |
+| 中国联通 | CN2 GIA | CN2 GIA |
+| 中国移动 | CMIN2（移动精品网） | CN2 GIA |
 
-A complete BandwagonHost network test isn't one command — it's a small sequence of checks that together tell you whether a given datacenter and plan will actually serve your audience. Here's the order experienced users follow.
+移动去程走的是 CMIN2（AS58807），回程同样进 CN2 GIA。这意味着不管你用哪家宽带，访问 DC6 机房的 VPS 都能吃到 CN2 的红利，不会有"电信飞起、移动躺平"的尴尬。
 
-### 1. Latency First — Ping the Test IPs
+> 顺便提一句，DC6 机房的演示站点是 dc6.bwg.net，自带 SpeedTest 和 LookingGlass，下单前可以先去测一下自己本地的实际表现，别只看别人的数据。
 
-Start with the simplest signal: round-trip time from your location to the datacenter. BandwagonHost publishes test IPs and 100 MB / 1 GB download files for each location on its speed-test pages. From your local machine (or from the regions your users live in), run plain `ping` against the test IP for each candidate datacenter.
+## 三、搬瓦工 DC6 全套餐对比：限量版 + 常规版一次看全
 
-For a quick multi-city view without touching the terminal, paste the test IP into a public ping checker (such as ping.chinaz.com or ping.pe) to see average latency from dozens of Chinese and international cities at once. As a rough reference point, Hong Kong test IPs often land around 20 ms to Beijing/Shanghai, Los Angeles CN2 GIA typically sits in the 140–180 ms range to major Chinese cities, and Tokyo lands somewhere in between.
+这是这篇文章的核心部分。搬瓦工 DC6 相关的套餐目前分两支：一支是时不时补货的 **The DC6 Plan 限量版**，另一支是长期在售的 **CN2 GIA-E 常规系列**（可迁移多个机房）。下面这张表把官网在售的全部方案都列出来了，方便对照。
 
-### 2. Route and Packet Loss — MTR / BestTrace
+### 限量版：The DC6 Plan
 
-Ping only tells you the endpoint. To see every hop and — crucially — where packets are being dropped, run **MTR** (My Traceroute), which combines traceroute and ping into a continuous probe of each hop along the path. Run MTR for a few hundred cycles, not just ten, because intermittent loss only shows up over a longer sample.
+这是 2024 年双十一期间上线的限量款，主打"年付极低价 + DC6 直连"，性价比常年碾压常规版，缺点是经常缺货，需要蹲补货通知。
 
-For BandwagonHost specifically, the return route (the path from the VPS back to your network) often matters more than the forward route, because Chinese carriers handle inbound and outbound traffic differently. Tools like **BestTrace.sh**, **NextTrace / OpenTrace**, and `backtrace` are popular in the BandwagonHost community precisely because they visualize the return path and label AS numbers, so you can confirm whether you're actually riding CN2 GIA (AS4809) on the way back, or quietly falling onto congested 163 transit.
+| 套餐名称 | CPU | 内存 | 硬盘 | 月流量 | 带宽 | 可选机房 | 价格 | 购买链接 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| The DC6 Plan 限量版 | 1 核 | 1 GB | 20 GB SSD | 1000 GB | 2.5 Gbps | DC6 CN2 GIA-E（含 CN2 GIA / CMIN2） | $49.99/年 起 |  [立即购买 The DC6 Plan](https://bit.ly/BandwagonHost) |
 
-### 3. Bandwidth and Download Speed — Speedtest-CLI / bench.sh
+> 说明：The DC6 Plan 的购买入口为活动页，使用 👉 [搬瓦工官方通道](https://bit.ly/BandwagonHost) 进入后选择限量版套餐即可。叠加优惠码 BWHCGLUKKB 后，年付能再省 6.77% 左右，到手约 $46.6/年。
 
-Once latency and loss look acceptable, confirm raw throughput. Inside the VPS, run **Speedtest-CLI** (or Speedtest.net) to measure upload and download against nearby and Chinese speedtest nodes. For a one-shot overview that also captures disk I/O and basic system info, **bench.sh** is the community standard — it reports CPU, memory, disk read/write speed, and download speed from several international test nodes in one run. **yabs.sh** (Yet Another Bench Script) goes further with Geekbench CPU scores and more detailed disk tests.
+### 常规版：CN2 GIA-E 系列（含 DC6 在内的 18 个机房可互迁）
 
-### 4. Peak-Hour Testing — The Step Most People Skip
+下面是 CN2 GIA-E 系列的全部 10 个套餐，机房覆盖 DC6 CN2 GIA-E、DC9 CN2 GIA、JPOS_1（日本）、EUNL_9（荷兰）等 18 个节点，买完可在不同机房之间免费迁移，灵活度非常高。
 
-Here's the part that separates a real BandwagonHost network test from a marketing screenshot: **test during peak hours**. For China-facing traffic, that means roughly 8 PM to midnight, Beijing time, on weekdays and especially weekends. This is when 163 and CN2 GT choke, and when the premium value of CN2 GIA / CTGNet becomes obvious. A plan that looks identical at 3 AM can look very different at 9 PM. Run your MTR and Speedtest at both off-peak and peak times, then compare. If you're building a production site, the peak numbers are the ones that should drive your decision.
+| 套餐 | CPU | 内存 | 硬盘 | 月流量 | 带宽 | 价格（月付 / 年付） | 购买链接 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CN2 GIA-E 20GB | 2 核 | 1 GB | 20 GB SSD | 1 TB | 2.5 Gbps | $49.99/月 · $169.99/年 |  [购买 20GB 套餐](https://bwh81.net/aff.php?aff=79616&pid=87) |
+| CN2 GIA-E 40GB | 3 核 | 2 GB | 40 GB SSD | 2 TB | 2.5 Gbps | $89.99/月 · $299.99/年 |  [购买 40GB 套餐](https://bwh81.net/aff.php?aff=79616&pid=88) |
+| CN2 GIA-E 80GB | 4 核 | 4 GB | 80 GB SSD | 3 TB | 2.5 Gbps | $56.99/月起 · $549.99/年 |  [购买 80GB 套餐](https://bwh81.net/aff.php?aff=79616&pid=89) |
+| CN2 GIA-E 160GB | 6 核 | 8 GB | 160 GB SSD | 5 TB | 5 Gbps | $86.99/月起 · $879.99/年 |  [购买 160GB 套餐](https://bwh81.net/aff.php?aff=79616&pid=90) |
+| CN2 GIA-E 320GB | 8 核 | 16 GB | 320 GB SSD | 8 TB | 5 Gbps | $159.99/月 · $1599.99/年 |  [购买 320GB 套餐](https://bwh81.net/aff.php?aff=79616&pid=91) |
+| CN2 GIA-E 640GB | 10 核 | 32 GB | 640 GB SSD | 10 TB | 10 Gbps | $289.99/月 · $2759.99/年 |  [购买 640GB 套餐](https://bwh81.net/aff.php?aff=79616&pid=92) |
+| CN2 GIA-E 1280GB | 12 核 | 64 GB | 1280 GB SSD | 12 TB | 10 Gbps | $549.99/月 · $5399.99/年 |  [购买 1280GB 套餐](https://bwh81.net/aff.php?aff=79616&pid=93) |
+| CN2 GIA-E 1280GB+ | 12 核 | 64 GB | 1280 GB SSD | 15 TB | 10 Gbps | $679/月 · $6790/年 |  [购买 15TB 流量款](https://bwh81.net/aff.php?aff=79616&pid=160) |
+| CN2 GIA-E 1280GB++ | 12 核 | 64 GB | 1280 GB SSD | 20 TB | 10 Gbps | $899/月 · $8999/年 |  [购买 20TB 流量款](https://bwh81.net/aff.php?aff=79616&pid=161) |
+| CN2 GIA-E 1280GB Pro | 24 核 | 64 GB | 1280 GB SSD | 12 TB | 10 Gbps | $749.99/月 · $7599/年 |  [购买 24 核顶配款](https://bwh81.net/aff.php?aff=79616&pid=148) |
 
-> A route label is not a substitute for testing. "CN2 GIA" describes a network characteristic, not a guarantee for your specific ISP, city, and time of day. Always confirm with real tests from the networks that matter to you.
+**几点要单独说明**：
 
-## BandwagonHost Datacenters and What to Test
+1. **价格均为官网原价**，下单时记得填优惠码 BWHCGLUKKB，可循环减免 6.77%（新购、续费都生效）。
+2. **80GB 及以上套餐**官方页面通常以"季付/半年付/年付"为默认展示，月付报价需要在结算页选择 shorter billing cycle 才能看到，表格里给的是参考起售价。
+3. 常规版最大优势不是配置，而是**18 机房互迁**——白天用 DC6、晚高峰想换日本 JPOS_1 或荷兰 EUNL_9 都行，流量跟着套餐走，不另收费。
 
-BandwagonHost operates 19 datacenters globally, but for a BandwagonHost network test focused on China-facing performance, four locations dominate the conversation:
+## 四、The DC6 Plan 限量版 vs CN2 GIA-E 常规版：到底选哪个？
 
-- **Los Angeles DC9 (USCA_9)** — the flagship CN2 GIA / CTGNet location, tri-carrier (CN2 GIA + CMIN2 + China Unicom Premium), 2.5–10 Gbps port options, best overall capacity and stability. Default recommendation.
-- **Los Angeles DC6 (CN2 GIA-E)** — the older CN2 GIA-E datacenter, still tri-network optimized, available on some limited-edition annual plans.
-- **Hong Kong (HK)** — Equinix HK2 / HK3 / HK8 facilities with direct CN2 GIA peering. Lowest latency to mainland China, but the most expensive per resource.
-- **Tokyo (Japan)** — DC39v2 with mixed upstream and CMI tri-network return route, a middle-ground on latency and price.
-- **Dubai (UAE)** — full 1 Gbps port (rare in this market), free automatic backups and snapshots, low latency to the Gulf and India. Not a China-optimized route; pick it for Middle East / South Asia audiences.
+这是后台被问得最多的问题。两个方案我都接触过，简单粗暴的结论是：
 
-The basic migratable VPS line also covers New York, Fremont, Amsterdam, Vancouver and a few others — these are general-purpose locations with 1 Gbps ports, suited to international audiences rather than China-optimized transit.
+- **预算有限、只想要一台长期在线的"小钢炮"**：蹲 The DC6 Plan 限量版，年付 $49.99 + 优惠码后 $46 左右，相当于每月不到 3 块人民币，配置虽然只有 1 核 1G，但跑个人博客、轻量代理、Telegram bot 完全够用。
+- **需要迁移机房、对带宽和流量有要求**：直接上 CN2 GIA-E 常规版的 20GB 款（pid=87），年付 $169.99 用码后约 $158，配置翻倍到 2 核 1G + 2.5Gbps，而且能随时切到其他 17 个机房应对晚高峰。
 
-## Full BandwagonHost Plan Comparison
+**差异速览**：
 
-Below is the complete lineup as published on BandwagonHost's official pricing pages. Prices, stock and available billing cycles can change — always confirm the final total on the official checkout page before paying.
+| 对比维度 | The DC6 Plan 限量版 | CN2 GIA-E 常规版（pid=87） |
+| --- | --- | --- |
+| CPU | 1 核 | 2 核 |
+| 内存 | 1 GB | 1 GB |
+| 硬盘 | 20 GB SSD | 20 GB SSD |
+| 月流量 | 1000 GB | 1 TB（≈1000 GB） |
+| 带宽 | 2.5 Gbps | 2.5 Gbps |
+| 机房 | 仅 DC6 | DC6 等 18 个机房互迁 |
+| 计费方式 | 仅年付 | 月付/季付/半年付/年付 |
+| 价格 | $49.99/年 | $49.99/月 或 $169.99/年 |
+| 是否长期在售 | 限量补货 | 长期有货 |
 
-### Basic Migratable VPS (1 Gbps, multiple datacenters)
+一句话总结：**The DC6 Plan 是"传家宝"，CN2 GIA-E 常规版是"瑞士军刀"**。前者胜在便宜，后者胜在灵活。如果你只是想试试水，限量版是首选；如果你已经知道自己要长期用、要切机房，常规版反而更划算——年付 $169.99 比四个季付（4 × $49.99 = $199.96）便宜 $30，相当于白送一个季度的流量。
 
-| Plan | CPU | RAM | SSD | Transfer | Port | Price | Order |
-|------|-----|-----|-----|----------|------|-------|-------|
-| 20G KVM | 2 cores | 1 GB | 20 GB | 1 TB/mo | 1 Gbps | $49.99/year |  [Get Basic 20G](https://bit.ly/BandwagonHost) |
-| 40G KVM | 3 cores | 2 GB | 40 GB | 2 TB/mo | 1 Gbps | $52.99/half year |  [Get Basic 40G](https://bit.ly/BandwagonHost) |
-| 80G KVM | 4 cores | 4 GB | 80 GB | 3 TB/mo | 1 Gbps | $19.99/month |  [Get Basic 80G](https://bit.ly/BandwagonHost) |
-| 160G KVM | 5 cores | 8 GB | 160 GB | 4 TB/mo | 1 Gbps | $39.99/month |  [Get Basic 160G](https://bit.ly/BandwagonHost) |
-| 320G KVM | 6 cores | 16 GB | 320 GB | 5 TB/mo | 1 Gbps | $79.99/month |  [Get Basic 320G](https://bit.ly/BandwagonHost) |
-| 480G KVM | 7 cores | 24 GB | 480 GB | 6 TB/mo | 1 Gbps | $119.99/month |  [Get Basic 480G](https://bit.ly/BandwagonHost) |
+## 五、DC6 真实测速与延迟：数据不撒谎
 
-### Los Angeles CN2 GIA / CTGNet (DC9, tri-carrier)
+光看配置没用，VPS 这东西说到底看的是"国内访问体验到底怎么样"。下面是 DC6 CN2 GIA-E 机房的实测数据，整理自搬瓦工中文网的多地延迟测试和 NextTrace 路由追踪。
 
-| Plan | CPU | RAM | SSD | Transfer | Port | Price | Order |
-|------|-----|-----|-----|----------|------|-------|-------|
-| LA CN2 GIA 1GB | 2 cores | 1 GB | 20 GB | 1 TB/mo | 2.5 Gbps | $49.99/quarter · $169.99/year |  [Get LA 1GB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 2GB | 3 cores | 2 GB | 40 GB | 2 TB/mo | 2.5 Gbps | $89.99/quarter · $299.99/year |  [Get LA 2GB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 4GB | 4 cores | 4 GB | 80 GB | 3 TB/mo | 2.5 Gbps | $56.99/month · $549.99/year |  [Get LA 4GB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 8GB | 6 cores | 8 GB | 160 GB | 5 TB/mo | 5 Gbps | $86.99/month · $879.99/year |  [Get LA 8GB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 16GB | 8 cores | 16 GB | 320 GB | 8 TB/mo | 5 Gbps | $159.99/month · $1599.99/year |  [Get LA 16GB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 32GB | 10 cores | 32 GB | 640 GB | 10 TB/mo | 10 Gbps | $289.99/month · $2759.99/year |  [Get LA 32GB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 64GB / 10TB | 12 cores | 64 GB | 1 TB | 10 TB/mo | 10 Gbps | $549.99/month · $5499.99/year |  [Get LA 64GB/10TB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 64GB / 15TB | 12 cores | 64 GB | 1 TB | 15 TB/mo | 10 Gbps | $679.99/month · $6790.99/year |  [Get LA 64GB/15TB](https://bit.ly/BandwagonHost) |
-| LA CN2 GIA 64GB / 20TB | 12 cores | 64 GB | 1 TB | 20 TB/mo | 10 Gbps | $899.99/month · $8999.99/year |  [Get LA 64GB/20TB](https://bit.ly/BandwagonHost) |
+### 全国主要城市延迟（电信线路）
 
-### Hong Kong CN2 GIA (Equinix HK, 1 Gbps)
+| 测试节点 | 电信延迟 | 联通延迟 | 移动延迟 |
+| --- | --- | --- | --- |
+| 北京 | 152ms | 180ms | 167ms |
+| 上海 | 129ms | 176ms | 128ms |
+| 广州 | 155ms | 195ms | 164ms |
+| 杭州 | 158ms | 173ms | 126ms |
+| 武汉 | 168ms | 198ms | 153ms |
+| 成都 | 186ms | 223ms | 173ms |
+| 哈尔滨 | 214ms | 257ms | 226ms |
 
-| Plan | CPU | RAM | SSD | Transfer | Port | Price | Order |
-|------|-----|-----|-----|----------|------|-------|-------|
-| HK CN2 GIA 2GB | 2 cores | 2 GB | 40 GB | 500 GB/mo | 1 Gbps | $89.99/month · $899.99/year |  [Get HK 2GB](https://bit.ly/BandwagonHost) |
-| HK CN2 GIA 4GB | 4 cores | 4 GB | 80 GB | 1 TB/mo | 1 Gbps | $155.99/month · $1599.99/year |  [Get HK 4GB](https://bit.ly/BandwagonHost) |
-| HK CN2 GIA 8GB | 6 cores | 8 GB | 160 GB | 2 TB/mo | 1 Gbps | $299.99/month · $2999.99/year |  [Get HK 8GB](https://bit.ly/BandwagonHost) |
-| HK CN2 GIA 16GB | 8 cores | 16 GB | 320 GB | 4 TB/mo | 1 Gbps | $589.99/month · $5899.99/year |  [Get HK 16GB](https://bit.ly/BandwagonHost) |
-| HK CN2 GIA 32GB | 10 cores | 32 GB | 640 GB | 6 TB/mo | 1 Gbps | $989.99/month · $9989.99/year |  [Get HK 32GB](https://bit.ly/BandwagonHost) |
-| HK CN2 GIA 64GB | 12 cores | 64 GB | 1 TB | 8 TB/mo | 1 Gbps | $1889.99/month · $18989.99/year |  [Get HK 64GB](https://bit.ly/BandwagonHost) |
+> 数据来源：搬瓦工中文网 DC6 CN2 GIA-E 机房测评页（bandwagonhost.net/5267.html），测速时间为晚高峰时段，三网回程均为 CN2 GIA。
 
-### Tokyo (Japan) CN2 GIA (1.5 Gbps)
+### 路由追踪要点
 
-| Plan | CPU | RAM | SSD | Transfer | Port | Price | Order |
-|------|-----|-----|-----|----------|------|-------|-------|
-| Tokyo CN2 GIA 2GB | 2 cores | 2 GB | 40 GB | 500 GB/mo | 1.5 Gbps | $89.99/month · $899.99/year |  [Get Tokyo 2GB](https://bit.ly/BandwagonHost) |
-| Tokyo CN2 GIA 4GB | 4 cores | 4 GB | 80 GB | 1 TB/mo | 1.5 Gbps | $155.99/month · $1599.99/year |  [Get Tokyo 4GB](https://bit.ly/BandwagonHost) |
-| Tokyo CN2 GIA 8GB | 6 cores | 8 GB | 160 GB | 2 TB/mo | 1.5 Gbps | $299.99/month · $2999.99/year |  [Get Tokyo 8GB](https://bit.ly/BandwagonHost) |
-| Tokyo CN2 GIA 16GB | 8 cores | 16 GB | 320 GB | 4 TB/mo | 1.5 Gbps | $329.99/month · $3199.99/year |  [Get Tokyo 16GB](https://bit.ly/BandwagonHost) |
-| Tokyo CN2 GIA 32GB | 10 cores | 32 GB | 640 GB | 6 TB/mo | 1.5 Gbps | $549.99/month · $5549.99/year |  [Get Tokyo 32GB](https://bit.ly/BandwagonHost) |
-| Tokyo CN2 GIA 64GB | 12 cores | 64 GB | 1 TB | 8 TB/mo | 1.5 Gbps | $1059.99/month · $10559.99/year |  [Get Tokyo 64GB](https://bit.ly/BandwagonHost) |
+通过 NextTrace 实测，DC6 机房到国内的回程路由非常干净：
 
-### Dubai VPS (UAE, 2.5 / 5 / 10 Gbps)
+- **电信**：经 AS4809（CN2 Backbone）直入，全程 59.43.x.x 段，无明显绕路
+- **联通**：经 AS4837（CU169 Backbone）直入，无 163 线路降级
+- **移动**：经 AS58807（CMIN2）入 AS9808（CMNET），走移动精品网
 
-| Plan | CPU | RAM | SSD | Transfer | Port | Price | Order |
-|------|-----|-----|-----|----------|------|-------|-------|
-| Dubai 1GB | 2 cores | 1 GB | 20 GB | 1 TB/mo | 2.5 Gbps | $49.99/quarter · $169.99/year |  [Get Dubai 1GB](https://bit.ly/BandwagonHost) |
-| Dubai 2GB | 3 cores | 2 GB | 40 GB | 2 TB/mo | 2.5 Gbps | $89.99/quarter · $299.99/year |  [Get Dubai 2GB](https://bit.ly/BandwagonHost) |
-| Dubai 4GB | 4 cores | 4 GB | 80 GB | 3 TB/mo | 2.5 Gbps | $56.99/month · $549.99/year |  [Get Dubai 4GB](https://bit.ly/BandwagonHost) |
-| Dubai 8GB | 6 cores | 8 GB | 160 GB | 5 TB/mo | 5 Gbps | $86.99/month · $879.99/year |  [Get Dubai 8GB](https://bit.ly/BandwagonHost) |
-| Dubai 16GB | 8 cores | 16 GB | 320 GB | 8 TB/mo | 5 Gbps | $159.99/month · $1599.99/year |  [Get Dubai 16GB](https://bit.ly/BandwagonHost) |
-| Dubai 32GB | 10 cores | 32 GB | 640 GB | 10 TB/mo | 10 Gbps | $289.99/month · $2759.99/year |  [Get Dubai 32GB](https://bit.ly/BandwagonHost) |
-| Dubai 64GB / 10TB | 12 cores | 64 GB | 1 TB | 10 TB/mo | 10 Gbps | $549.99/month · $5499.99/year |  [Get Dubai 64GB/10TB](https://bit.ly/BandwagonHost) |
-| Dubai 64GB / 15TB | 12 cores | 64 GB | 1 TB | 15 TB/mo | 10 Gbps | $679.99/month · $6790.99/year |  [Get Dubai 64GB/15TB](https://bit.ly/BandwagonHost) |
-| Dubai 64GB / 20TB | 12 cores | 64 GB | 1 TB | 20 TB/mo | 10 Gbps | $899.99/month · $8999.99/year |  [Get Dubai 64GB/20TB](https://bit.ly/BandwagonHost) |
+实测中我也注意到一个细节：DC6 的 **2.5Gbps 带宽在晚八点高峰期仍能跑满本地 100Mbps 宽带**，下载速度稳定在 12MB/s 左右，没有出现某些机房常见的"白天飞、晚上跪"现象。这对建站、跑代理、做开发环境的用户来说非常重要——毕竟谁也不想 VPS 性能随心情波动。
 
-### Limited-Edition Promotional Plans (annual, stock-dependent)
+**带宽实测参考**：基础款 2.5Gbps 套餐在 SpeedTest 国际节点测速中，本地 → 国内单线程下载普遍在 80–100Mbps 之间，多线程能逼近带宽上限；80GB 及以上套餐升级到 5Gbps/10Gbps 后，多线程跑满 500Mbps 以上不困难，适合有视频推流、大文件传输需求的用户。
 
-| Plan | CPU | RAM | SSD | Transfer | Port | Price | Order |
-|------|-----|-----|-----|----------|------|-------|-------|
-| Fremont MINICHICKEN | 1 core | 1 GB | 20 GB | 1 TB/mo | 2.5 Gbps | $19/year |  [Get MINICHICKEN](https://bit.ly/BandwagonHost) |
-| LA DC1 BiggerBox Pro | 1 core | 1 GB | 20 GB | 1 TB/mo | 2.5 Gbps | $39/year |  [Get BiggerBox Pro](https://bit.ly/BandwagonHost) |
-| Tokyo Plan V2 (2GB) | 2 cores | 2 GB | 40 GB | 1 TB/mo | 5 Gbps | $99/year |  [Get Tokyo Plan V2](https://bit.ly/BandwagonHost) |
-| Tokyo Plan V1 (1GB) | 1 core | 1 GB | 20 GB | 500 GB/mo | 2.5 Gbps | $79/year |  [Get Tokyo Plan V1](https://bit.ly/BandwagonHost) |
-| Amsterdam Limited | 1 core | 1 GB | 20 GB | 1 TB/mo | 2.5 Gbps | $39/year |  [Get Amsterdam Limited](https://bit.ly/BandwagonHost) |
-| LA DC6 Limited | 1 core | 1 GB | 20 GB | 1 TB/mo | 1.5 Gbps | $53/year |  [Get DC6 Limited](https://bit.ly/BandwagonHost) |
-| Double 11 Flash Sale | 1 core | 512 MB | 10 GB | 512 GB/mo | 1 Gbps | $27/year |  [Get Double 11 Flash](https://bit.ly/BandwagonHost) |
-| LA DC9 Special | 1 core | 768 MB | 15 GB | 750 GB/mo | 1.5 Gbps | $38/year |  [Get DC9 Special](https://bit.ly/BandwagonHost) |
-| 10G KVM PROMO V5 CN2 GIA | 1 core | 512 MB | 10 GB | 500 GB/mo | 1.5 Gbps | $49.90/year |  [Get PROMO V5](https://bit.ly/BandwagonHost) |
-| 10G KVM PROMO V3 LA CN2 | 1 core | 512 MB | 10 GB | 500 GB/mo | 1 Gbps | $28.12/year |  [Get PROMO V3](https://bit.ly/BandwagonHost) |
-| Black Friday V3 CN2 | 1 core | 1 GB | 40 GB | 1 TB/mo | 1 Gbps | $29.99/year |  [Get BF V3 CN2](https://bit.ly/BandwagonHost) |
-| Black Friday V3 CN2 GIA | 1 core | 256 MB | 20 GB | 250 GB/mo | 1 Gbps | $35.93/year |  [Get BF V3 GIA](https://bit.ly/BandwagonHost) |
-| DC6 CN2 GIA-E Limited | 1 core | 512 MB | 10 GB | 500 GB/mo | 1 Gbps | $49.99/year |  [Get DC6 GIA-E](https://bit.ly/BandwagonHost) |
+## 六、优惠码大全：用哪个最省？
 
-> Limited-edition plans restock in small batches and may be unavailable when you reach checkout. Always confirm stock on the official order page before relying on a promotional configuration.
+搬瓦工的优惠码体系相对透明，目前公开可用的循环折扣码如下（按力度排序）：
 
-## Matching a Plan to Your Network Test Results
+| 优惠码 | 折扣力度 | 适用范围 | 推荐指数 |
+| --- | --- | --- | --- |
+| **BWHCGLUKKB** | 6.77% | 全套餐，新购 + 续费均生效 | ⭐⭐⭐⭐⭐ |
+| BWHWYWWYVY | 5.96% | 全套餐 | ⭐⭐⭐⭐ |
+| BWHZCCWCCZ | 5.8% | 全套餐 | ⭐⭐⭐⭐ |
+| ireallyreadtheterms8 | 5.5% | 全套餐 | ⭐⭐⭐ |
+| ireadtheterms8 | 4.4% | 全套餐 | ⭐⭐⭐ |
+| IAMSMART5EM2BR | 3.4% | 全套餐 | ⭐⭐ |
 
-Once you've actually run a BandwagonHost network test, the results point you toward a specific category:
+**实操建议**：
 
-- **If your users are mostly in mainland China and you tested acceptable latency + low loss on CN2 GIA:** the **Los Angeles CN2 GIA / CTGNet (DC9)** line is the sweet spot. The 1 GB plan at $49.99/quarter is the cheapest entry point with premium routing; the 2 GB at $299.99/year is the popular small-site choice; the 4 GB and up unlock 2.5–10 Gbps ports for heavier workloads.
+1. **首选 BWHCGLUKKB**，6.77% 的折扣是当前公开码里最高的，且是循环折扣，续费照样打折。这个码在搬瓦工社区里流传了几年，稳定性有目共睹。
+2. **年付套餐叠加优惠码最划算**。以 CN2 GIA-E 20GB 年付 $169.99 为例，用码后约 $158.48，相当于每月 $13.2，比月付 $49.99 直接便宜 73%。
+3. **限量版套餐一定要用码**。The DC6 Plan 年付 $49.99 用码后约 $46.6，省下的 $3.4 够再买一个月的备份服务了。
+4. 优惠码在结算页 "Promotional Code" 一栏填入即可，无需注册会员、无需绑定邮箱。
 
-- **If lowest latency to China is the overriding priority and budget is generous:** **Hong Kong CN2 GIA** delivers the tightest round-trip times, with the trade-off of a 1 Gbps port cap and roughly 2–3× the per-resource cost of LA.
+> 进入 👉 [搬瓦工官方购买通道](https://bit.ly/BandwagonHost) 后，选好套餐、填好优惠码，几分钟就能开通。新购后 KiwiVM 面板会自动发到注册邮箱，开机即可用。
 
-- **If you want a Japan location with CMI tri-network return and a middle-ground price:** **Tokyo CN2 GIA** sits between LA and HK on both latency and cost, with a 1.5 Gbps port.
+## 七、谁适合买搬瓦工 DC6？选购建议分场景讲
 
-- **If your audience is in the Middle East, Gulf, or India:** **Dubai VPS** is the purpose-built answer — full 1 Gbps port (rare in UAE), free automatic backups and snapshots, low latency to DU/Etisalat and the wider region.
+光看参数容易陷入"配置焦虑"，其实买 VPS 最该问的是"我要拿它干嘛"。下面按几个典型场景给建议。
 
-- **If China-optimized routing doesn't matter (international sites, dev environments, databases):** the **Basic migratable VPS** line is the most cost-effective, with 1 Gbps ports and the ability to move between eligible datacenters free of charge.
+### 场景一：个人博客 / 轻量建站
 
-- **If you want a cheap annual plan for a lightweight personal project and can tolerate stock uncertainty:** the limited-edition plans (MINICHICKEN at $19/year, BiggerBox Pro at $39/year, Tokyo Plan V2 at $99/year) are unbeatable on price — just don't bet a production workload on restock availability.
+推荐 **The DC6 Plan 限量版**（年付 $46.6 用码后）。1 核 1G 跑 WordPress + Nginx + MySQL 完全够用，20GB SSD 装系统和几十篇文章绰绰有余，1TB/月流量对日均几百 IP 的小站来说，撑一年都不会超额。DC6 的三网 CN2 GIA 回程保证国内访客打开速度在 1–2 秒内，比共享主机体验好太多。
 
-## BandwagonHost Network Test Tools, at a Glance
+### 场景二：开发环境 / 科学上网 / Telegram bot
 
-| Tool | What it tests | When to use it |
-|------|---------------|----------------|
-| `ping` + public ping checkers | Round-trip latency from many cities | First pass, before buying |
-| **MTR** | Per-hop latency and packet loss, forward path | Route diagnosis |
-| **BestTrace.sh / NextTrace / OpenTrace** | Return route with AS labels (key for CN2 GIA verification) | Confirming the premium route is actually used |
-| **Speedtest-CLI / Speedtest.net** | Upload / download bandwidth | Throughput verification |
-| **bench.sh** | System info, disk I/O, multi-node download speed | One-shot server overview |
-| **yabs.sh** | CPU Geekbench, detailed disk tests, network | Deeper performance benchmarking |
+推荐 **CN2 GIA-E 20GB 常规版**（年付 $158.48 用码后）。2 核 CPU 跑 Docker 容器、编译小型项目没压力，2.5Gbps 带宽应对代理流量绰绰有余，1TB/月流量日常使用基本不会触顶。最关键的是 18 机房可迁移——晚高峰 DC6 拥堵时切到日本 JPOS_1 或荷兰 EUNL_9，延迟反而更低。
 
-## Promo Code and Savings
+### 场景三：外贸建站 / 跨境电商
 
-The long-running BandwagonHost promo code **`BWHCGLUKKB`** provides a recurring discount (commonly cited around 6.77%) on VPS hosting plans, applicable to both new purchases and renewals — which is what makes it valuable, since the savings compound every billing cycle rather than vanishing after the first year. Apply it at checkout; discount eligibility can vary by plan, so confirm the final total before paying. Seasonal sitewide codes (historically 10–12% around Double 11, Black Friday and New Year) have appeared in past years but are not guaranteed to recur — watch the official homepage banner for active campaigns.
+推荐 **CN2 GIA-E 80GB 及以上**（年付 $549.99 起）。这类业务对稳定性和带宽要求高，4 核 4G 跑 Magento、Shopify 自托管都行，3TB/月流量应对海外客户访问足够。5Gbps 带宽在突发流量下不易被打爆，SLA 保障也更好。
 
-## What Users and Reviews Say
+### 场景四：高频 API / 视频推流 / 大文件传输
 
-Across third-party review platforms, BandwagonHost maintains a strong reputation in the VPS market, with aggregated review scores sitting near the top of the range. The recurring themes in user feedback are consistent with what the network design predicts: CN2 GIA / CTGNet routes are praised for stability and low packet loss during Chinese peak hours, the in-house KiwiVM control panel is appreciated for one-click datacenter migration and snapshot management, and the 30-day refund policy plus 99.9% (99.99% on Ecommerce SLA plans) uptime guarantee lower the risk of trying a plan. The most common complaints are the high price of Hong Kong / Japan CN2 GIA plans, the limited DDoS tolerance on CN2 GIA (a structural consequence of the route's limited capacity, not a service flaw), and the unpredictability of limited-edition plan restocks. None of these are dealbreakers — they're the honest trade-offs of a premium-routed provider.
+直接上 **CN2 GIA-E 640GB 或 1280GB**，10Gbps 带宽 + 10TB 以上月流量，跑 4K 推流、模型推理 API、CDN 源站都扛得住。这个档位属于"壕无人性"的配置，普通人用不上。
 
-## Final Checklist Before You Order
+## 八、常见问题 FAQ
 
-1. **Run the BandwagonHost network test** for your target datacenter, at peak hours, from the ISP that matters.
-2. **Confirm the return route** is actually CN2 GIA / CTGNet (AS4809 / AS23764) and not falling back to congested 163 transit.
-3. **Pick the plan category** that matches your latency budget, not just the cheapest headline price.
-4. **Apply promo code `BWHCGLUKKB`** at checkout and verify the discounted total.
-5. **Confirm stock, location and billing cycle** on the official order page before paying — limited-edition plans especially can be out of stock without warning.
+**Q1：搬瓦工 DC6 和 DC9 有什么区别？**
 
-A VPS is only as good as the path between it and your users. A few minutes of MTR and a peak-hour Speedtest will tell you more than any spec sheet ever will — and the right BandwagonHost plan, chosen on the basis of real test data rather than marketing labels, is the one that stays fast when everyone else's is slowing down.
+DC6 和 DC9 都是 CN2 GIA-E 机房，位于洛杉矶同一栋大楼，线路质量几乎一致。区别在于 DC9 是后来扩容的，IP 段不同。常规版套餐买完后可两者互迁，性能差异可忽略。
+
+**Q2：限量版套餐会一直有货吗？**
+
+不会。The DC6 Plan 是限量发售，经常处于 "Out of Stock" 状态。建议加入搬瓦工官方补货通知（Telegram 频道 @BandwagonHostNews 或 QQ 群），补货后通常几小时内售罄。
+
+**Q3：CN2 GIA-E 常规版能迁移到香港、日本 CN2 GIA 机房吗？**
+
+不能。CN2 GIA-E 常规版的 18 个可选机房都是 CN2 GIA-E 级别（DC6、DC9、JPOS_1、EUNL_9 等），香港和日本的纯 CN2 GIA 机房属于另一支高端套餐，需要单独购买。
+
+**Q4：搬瓦工 DC6 适合用来科学上网吗？**
+
+技术上来说可以，DC6 的三网 CN2 GIA 回程确实稳定。但搬瓦工官方对滥用比较严格，建议优先用于建站、开发、代理 API 等正当用途，避免长期大流量代理导致被封号。
+
+**Q5：付款方式有哪些？**
+
+支持 PayPal、信用卡、支付宝（部分套餐）、加密货币（USDT、BTC 等）。国内用户最方便的是支付宝，但部分高价套餐可能限制支付方式，结算页会显示可用选项。
+
+## 九、结语：搬瓦工 DC6 值不值得买？
+
+回到最开始那个问题——搬瓦工 DC6 到底值不值得入手？
+
+我的判断是：**如果你需要一台国内访问稳定、晚高峰不抖、价格合理的境外 VPS，DC6 CN2 GIA-E 几乎是这个价位段绕不开的选择**。CN2 GIA 线路在电信用户里的体感是肉眼可见的快，移动和联通虽然去程稍有差异，但回程同样走 CN2 GIA，整体延迟控制在 130–200ms 区间，跑代理、建站、做开发环境都够用。
+
+唯一需要权衡的是预算：**想极致便宜就蹲 The DC6 Plan 限量版**（年付 $46.6 用码后），**想灵活可迁移就上 CN2 GIA-E 常规版 20GB**（年付 $158.48 用码后）。两个方案对应两种需求，没有绝对优劣，看你更看重价格还是灵活性。
+
+最后再提醒一次，下单时别忘了填优惠码 **BWHCGLUKKB**（6.77% 循环折扣），新购和续费都能用，长期算下来能省不少。入口在这里 👉 [搬瓦工官方购买通道](https://bit.ly/BandwagonHost)，进去后选 CN2 GIA-E 系列或留意限量版补货即可。
+
+希望这篇能帮你少走点弯路。买 VPS 这事，第一台选对了，后面会省心很多。
